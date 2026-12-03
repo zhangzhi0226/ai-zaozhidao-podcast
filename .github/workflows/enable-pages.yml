@@ -1,0 +1,19 @@
+name: enable-pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/enable-pages.trigger']
+permissions:
+  contents: read
+  pages: write
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try enabling Pages from main root
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST repos/${{ github.repository }}/pages -f "source[branch]=main" -f "source[path]=/" || echo "ENABLE FAILED"
+          gh api repos/${{ github.repository }}/pages || true
